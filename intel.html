@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRS - Station Spatiale</title>
+<style>
+html, body { height: 100%; width: 100%; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body.light-theme { background: #f5f5f5; color: #111; }
+body.light-theme .screen { background: #f5f5f5; color: #111; }
+body.light-theme .nav-bar { background: #fff; border-bottom-color: rgba(0,0,0,0.08); }
+body.light-theme .nav-bar span { color: rgba(0,0,0,0.5); }
+body.light-theme .back-btn { color: rgba(0,0,0,0.5); }
+body.light-theme .back-btn:hover { color: #000; }
+body.light-theme .home-card, body.light-theme .device-card, body.light-theme .space-card, body.light-theme .manual-section { background: #fff; border-color: rgba(0,0,0,0.1); color: #111; }
+body.light-theme .home-card:hover { background: #f9f9f9; border-color: #1a3bcc; }
+body.light-theme .spec-key { color: rgba(0,0,0,0.6); }
+body.light-theme .spec-val { color: rgba(0,0,0,0.85); }
+body.light-theme .manual-section-text, body.light-theme .space-fact { color: rgba(0,0,0,0.75); }
+.screen { display: none; width: 100%; height: 100%; background: #000; color: #fff; flex-direction: column; align-items: center; padding: 0; position: relative; }
+.screen.active { display: flex; }
+.btn-primary { background: #1a3bcc; color: #fff; border: none; border-radius: 8px; padding: 14px 44px; font-size: 15px; font-weight: 500; cursor: pointer; letter-spacing: 1px; margin-top: 2rem; }
+.nav-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 0.5px solid rgba(255,255,255,0.08); background: #000; flex-shrink: 0; }
+.back-btn { background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 13px; padding: 4px 8px; }
+.back-btn:hover { color: #fff; }
+.inner { display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1.5rem 2rem; width: 100%; }
+.device-card { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.25rem; width: 100%; max-width: 440px; margin: 0.5rem 0; }
+.device-badge { display: inline-block; background: #1a3bcc; color: #fff; font-size: 11px; padding: 2px 10px; border-radius: 20px; margin-bottom: 8px; }
+.spec-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 0.5px solid rgba(255,255,255,0.07); }
+.spec-row:last-child { border-bottom: none; }
+.spec-key { color: rgba(255,255,255,0.4); }
+.spec-val { color: rgba(255,255,255,0.85); font-weight: 500; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 5px; }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 440px; margin-top: 1.5rem; }
+.home-card { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.25rem 1rem; cursor: pointer; text-align: center; transition: border-color 0.2s, background 0.2s; }
+.home-card:hover { border-color: #1a3bcc; background: #111; }
+.home-card-icon { font-size: 26px; margin-bottom: 8px; }
+.home-card-label { font-size: 12px; color: rgba(255,255,255,0.65); }
+.upload-zone { border: 2px dashed rgba(255,255,255,0.2); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; width: 100%; max-width: 400px; cursor: pointer; margin-top: 1rem; }
+.upload-zone:hover { border-color: #1a3bcc; }
+.space-card { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem 1.25rem; width: 100%; max-width: 440px; margin: 0.4rem 0; }
+.space-cat { font-size: 10px; letter-spacing: 1.5px; color: #1a3bcc; margin-bottom: 4px; text-transform: uppercase; }
+.space-fact { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; }
+.planet-row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 440px; margin: 0.5rem 0; }
+.planet-btn { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: rgba(255,255,255,0.7); cursor: pointer; }
+.planet-btn:hover, .planet-btn.active { border-color: #1a3bcc; color: #fff; background: #1a3bcc22; }
+.photo-grid { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; margin-top: 1rem; }
+.photo-item { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+.photo-item img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.photo-item-info { flex: 1; min-width: 0; }
+.photo-item-name { font-size: 13px; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-item-edit { display: flex; gap: 6px; margin-top: 6px; }
+.photo-item-edit input { flex: 1; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 4px 8px; color: #fff; font-size: 11px; outline: none; min-width: 0; }
+.photo-item-edit button { background: #1a3bcc; border: none; color: #fff; border-radius: 6px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
+.photo-delete { background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 16px; padding: 4px; flex-shrink: 0; }
+.photo-delete:hover { color: #e24b4a; }
+.logbook-cover { background: #f5f5f0; border-radius: 10px; padding: 1.5rem 1.25rem; width: 100%; max-width: 380px; margin-top: 0.5rem; position: relative; border: 1px solid rgba(255,255,255,0.08); }
+.logbook-cover-title { font-size: 11px; letter-spacing: 2px; color: #1a3bcc; font-weight: 500; text-align: center; margin-bottom: 6px; }
+.logbook-big { font-size: 22px; font-weight: 700; color: #111; text-align: center; margin-bottom: 1rem; letter-spacing: 1px; border-bottom: 1.5px solid #1a3bcc44; padding-bottom: 0.75rem; }
+.logbook-field { margin-bottom: 10px; }
+.logbook-field label { font-size: 11px; color: #555; display: block; margin-bottom: 3px; }
+.logbook-field input, .logbook-field textarea { width: 100%; background: transparent; border: none; border-bottom: 1px solid #bbb; color: #111; font-size: 13px; padding: 4px 2px; outline: none; font-family: inherit; resize: none; }
+.logbook-field textarea { height: 80px; border: 1px solid #ccc; border-radius: 6px; padding: 8px; margin-top: 2px; }
+.logbook-badge { background: #111; color: #fff; font-size: 11px; letter-spacing: 2px; padding: 5px 18px; border-radius: 4px; text-align: center; margin: 12px auto 0; display: block; width: fit-content; }
+.logbook-footer { font-size: 10px; color: #888; text-align: center; margin-top: 14px; letter-spacing: 1px; }
+.logbook-entries { width: 100%; max-width: 380px; margin-top: 1rem; }
+.logbook-entry { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.logbook-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.logbook-entry-num { font-size: 11px; color: #1a3bcc; font-weight: 500; }
+.logbook-entry-date { font-size: 11px; color: rgba(255,255,255,0.4); }
+.logbook-entry-title { font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 500; }
+.logbook-entry-notes { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; line-height: 1.5; }
+.logbook-del { background: none; border: none; color: rgba(255,255,255,0.25); cursor: pointer; font-size: 14px; }
+.logbook-del:hover { color: #e24b4a; }
+.manual-section { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem 1.25rem; width: 100%; max-width: 440px; margin: 0.4rem 0; }
+.manual-section-title { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 6px; }
+.manual-section-text { font-size: 12px; color: rgba(255,255,255,0.65); line-height: 1.7; }
+.manual-badge { display: inline-block; background: #1a3bcc22; border: 1px solid #1a3bcc55; color: #6b8aff; font-size: 10px; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; letter-spacing: 1px; }
+.manual-warning { background: #2a1000; border: 1px solid #cc4a00; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #ff8855; margin-top: 8px; line-height: 1.6; }
+.spec-table { width: 100%; margin-top: 8px; }
+.spec-table td { font-size: 12px; padding: 3px 0; }
+.spec-table td:first-child { color: rgba(255,255,255,0.4); width: 50%; }
+.spec-table td:last-child { color: rgba(255,255,255,0.85); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div id="splash" class="screen active" style="justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:2rem;">
+    <div style="font-size:80px;font-weight:900;letter-spacing:8px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <div style="margin-top:1.2rem;font-size:11px;letter-spacing:3px;color:rgba(255,255,255,0.35);text-transform:uppercase;">M · R · S</div>
+    <div style="font-size:22px;color:rgba(255,255,255,0.9);margin-top:1.4rem;font-weight:500;">Bienvenue sur MRS</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:6px;letter-spacing:1px;">Compagnie spatiale</div>
+    <button class="btn-primary" onclick="goto('home')">Continuer →</button>
+  </div>
+</div>
+
+<div id="home" class="screen">
+  <div class="nav-bar">
+    <div style="font-size:22px;font-weight:900;letter-spacing:3px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <span style="font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:1.5px;">STATION SPATIALE</span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">TABLEAU DE BORD</div>
+    <div style="font-size:20px;font-weight:500;margin-bottom:4px;">Bonjour, nous sommes équipe MRS 👋</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:0;">Que souhaitez-vous faire ?</div>
+    <div class="home-grid">
+      <div class="home-card" onclick="goto('upload')">
+        <div class="home-card-icon">🖼️</div>
+        <div class="home-card-label">Importer une photo</div>
+      </div>
+      <div class="home-card" onclick="goto('devices')">
+        <div class="home-card-icon">🔭</div>
+        <div class="home-card-label">Appareils MRS</div>
+      </div>
+      <div class="home-card" onclick="goto('logbook')">
+        <div class="home-card-icon">📓</div>
+        <div class="home-card-label">Carnet de mission</div>
+      </div>
+      <div class="home-card" onclick="goto('manual')">
+        <div class="home-card-icon">📋</div>
+        <div class="home-card-label">Manuel télescope</div>
+      </div>
+      <div class="home-card" onclick="goto('space')" style="grid-column:1/-1;">
+        <div class="home-card-icon">🌌</div>
+        <div class="home-card-label">Informations sur l'espace</div>
+      </div>
+      <div class="home-card" onclick="goto('weather')">
+        <div class="home-card-icon">🌤️</div>
+        <div class="home-card-label">Météo spatiale</div>
+      </div>
+      <div class="home-card" onclick="goto('events')">
+        <div class="home-card-icon">📅</div>
+        <div class="home-card-label">Événements</div>
+      </div>
+      <div class="home-card" onclick="goto('satellites')">
+        <div class="home-card-icon">🛰️</div>
+        <div class="home-card-label">Satellites en orbite</div>
+      </div>
+      <div class="home-card" onclick="goto('history')">
+        <div class="home-card-icon">📈</div>
+        <div class="home-card-label">Historique observations</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="upload" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">PHOTO</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">MÉDIATHÈQUE</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:0.5rem;">Importer une photo</div>
+    <input type="file" id="file-input" accept="image/*" style="display:none;" onchange="handleUpload(event)"/>
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+      <div style="font-size:32px;margin-bottom:10px;">📡</div>
+      <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Cliquez pour ajouter une photo</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.3);">PNG, JPG, WEBP</div>
+    </div>
+    <div id="photo-count" style="font-size:12px;color:rgba(255,255,255,0.35);margin-top:12px;display:none;"></div>
+    <div class="photo-grid" id="photo-list"></div>
+  </div>
+</div>
+
+<div id="logbook" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">CARNET</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">JOURNAL DE MISSION</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1rem;">Carnet de mission</div>
+
+    <div class="logbook-cover">
+      <div style="position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#1a3bcc11;border:1.5px solid #1a3bcc55;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 32 32" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="#1a3bcc" stroke-width="1.5"/>
+          <path d="M16 4 L19 12 L27 9 L22 16 L27 23 L19 20 L16 28 L13 20 L5 23 L10 16 L5 9 L13 12 Z" fill="#1a3bcc" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="logbook-cover-title">PROJET MRS SPACIALE</div>
+      <div class="logbook-big">JOURNAL DE MISSION</div>
+      <div class="logbook-field">
+        <label>Mission # :</label>
+        <input type="text" id="lb-mission" placeholder="ex: 001"/>
+      </div>
+      <div class="logbook-field">
+        <label>MRS- :</label>
+        <input type="text" id="lb-mrs" placeholder="ex: OBS-LUN-01"/>
+      </div>
+      <div class="logbook-field">
+        <label>Date :</label>
+        <input type="date" id="lb-date"/>
+      </div>
+      <div class="logbook-field">
+        <label>Notes :</label>
+        <textarea id="lb-notes" placeholder="Observations, conditions météo, résultats..."></textarea>
+      </div>
+      <span class="logbook-badge">MISSION LOGBOOK</span>
+      <div class="logbook-footer">MISSION SPATIALE PRIVÉE — CONFIDENTIEL</div>
+      <button onclick="saveLogbookEntry()" style="width:100%;margin-top:14px;background:#1a3bcc;border:none;color:#fff;border-radius:8px;padding:10px;font-size:13px;cursor:pointer;font-weight:500;">+ Enregistrer la mission</button>
+    </div>
+
+    <div id="logbook-count" style="font-size:12px;color:rgba(255,255,255,0.35);margin-top:14px;display:none;"></div>
+    <div class="logbook-entries" id="logbook-list"></div>
+  </div>
+</div>
+
+<div id="manual" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">MANUEL</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">DOCUMENTATION</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:4px;">Manuel télescope</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:1rem;">Omegon AC 70/400 BackPack AZ</div>
+
+    <div class="manual-section">
+      <div class="manual-badge">CONTENU</div>
+      <div class="manual-section-title">Pièces incluses</div>
+      <div class="manual-section-text">Trépied aluminium · Tube optique · Chercheur 5× · Oculaire K20mm 1,25" · Oculaire K10mm 1,25" · Prisme 1,25" · Filtre solaire · Sac à dos de transport</div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">TUBE OPTIQUE</div>
+      <div class="manual-section-title">Tube optique (b)</div>
+      <div class="manual-section-text">Le tube optique comporte un objectif en verre (70 mm) à une extrémité qui capte la lumière. À l'opposé se trouve le porte-oculaire, permettant d'obtenir une image agrandie via le prisme et les oculaires. Un chercheur est fixé sur le tube pour pointer vers les objets.</div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">TRÉPIED</div>
+      <div class="manual-section-title">Montage et utilisation du trépied</div>
+      <div class="manual-section-text">Les pieds aluminium sont extensibles jusqu'à 134 cm. Pour plus de stabilité, utiliser le trépied replié sur une table. La tête pivote en azimut (relâcher le verrou D) et s'incline via la poignée (C). Le filetage ¼"-20 est compatible avec les appareils photo standards.</div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">MISE EN SERVICE</div>
+      <div class="manual-section-title">Premiers réglages</div>
+      <div class="manual-section-text">1. Fixer le tube optique au trépied via la queue d'aronde (10).<br>2. Installer le chercheur et l'aligner (voir Annexe A).<br>3. Glisser le prisme dans le porte-oculaire, puis insérer l'oculaire K20mm.<br>4. Faire la mise au point en tournant le bouton (9) lentement jusqu'à obtenir une image nette.</div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">AVERTISSEMENT</div>
+      <div class="manual-section-title">Observation du Soleil</div>
+      <div class="manual-warning">Ne jamais pointer le télescope vers le Soleil sans le filtre solaire fourni. La lumière concentrée peut provoquer des dommages permanents à la rétine ou la cécité. Le filtre solaire doit être examiné avant chaque usage (aucun trou ni rayure). Les enfants doivent être supervisés par un adulte.</div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">SPÉCIFICATIONS</div>
+      <div class="manual-section-title">Caractéristiques techniques</div>
+      <table class="spec-table">
+        <tr><td>Diamètre objectif</td><td>70 mm</td></tr>
+        <tr><td>Focale</td><td>400 mm (f/5,7)</td></tr>
+        <tr><td>Design</td><td>Achromatique</td></tr>
+        <tr><td>Oculaires</td><td>K20mm + K10mm (1,25")</td></tr>
+        <tr><td>Chercheur</td><td>5× lentille simple</td></tr>
+        <tr><td>Trépied max</td><td>134 cm</td></tr>
+        <tr><td>Poids</td><td>1,7 kg</td></tr>
+        <tr><td>Garantie EU</td><td>2 ans</td></tr>
+      </table>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">CE QU'ON PEUT VOIR</div>
+      <div class="manual-section-title">Objets observables</div>
+      <div class="manual-section-text">
+        <strong style="color:#fff;">Lune</strong> — Cratères et mers lunaires visibles en détail. Observer de préférence en phase croissante.<br><br>
+        <strong style="color:#fff;">Jupiter</strong> — Disque planétaire avec 2 bandes + les 4 lunes galiléennes (Io, Europe, Ganymède, Callisto).<br><br>
+        <strong style="color:#fff;">Saturne</strong> — Anneaux visibles dès 60× de grossissement. La division de Cassini est perceptible lors de bonnes nuits.
+      </div>
+    </div>
+
+    <div class="manual-section">
+      <div class="manual-badge">ANNEXE A</div>
+      <div class="manual-section-title">Alignement du chercheur</div>
+      <div class="manual-section-text">
+        <strong style="color:#fff;">Étape 1</strong> — Centrer un objet distant dans le télescope (oculaire K20mm).<br>
+        <strong style="color:#fff;">Étape 2</strong> — Regarder dans le chercheur : si l'objet n'est pas centré, ajuster les 3 vis de réglage.<br>
+        <strong style="color:#fff;">Étape 3</strong> — Réitérer jusqu'à ce que la réticule du chercheur soit centrée sur le même objet. Resserrer les vis.
+      </div>
+    </div>
+    <div style="height:1.5rem;"></div>
+  </div>
+</div>
+
+<div id="devices" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">APPAREILS</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">MATÉRIEL</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1.2rem;">Appareils du site MRS</div>
+    <div class="device-card">
+      <div class="device-badge">ACTIF</div>
+      <div style="font-size:16px;font-weight:500;margin-bottom:3px;">Caméscope Canon</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Caméscope numérique Canon · Modèle ~2004–2006</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:120px;">
+        <svg viewBox="0 0 200 100" width="180" height="90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="20" width="130" height="65" rx="8" fill="#222"/>
+          <rect x="140" y="30" width="50" height="40" rx="6" fill="#1a1a1a"/>
+          <circle cx="55" cy="52" r="22" fill="#111"/>
+          <circle cx="55" cy="52" r="17" fill="#0a0a0a"/>
+          <circle cx="55" cy="52" r="10" fill="#1a3bcc22"/>
+          <circle cx="55" cy="52" r="5" fill="#1a3bcc"/>
+          <rect x="90" y="28" width="12" height="8" rx="2" fill="#cc1a1a"/>
+          <rect x="107" y="28" width="8" height="8" rx="2" fill="#333"/>
+          <rect x="90" y="60" width="8" height="8" rx="2" fill="#333"/>
+          <rect x="108" y="15" width="25" height="15" rx="4" fill="#2a2a2a"/>
+          <rect x="145" y="34" width="40" height="28" rx="3" fill="#0d2a0d"/>
+          <rect x="148" y="37" width="34" height="22" rx="2" fill="#0a1f0a"/>
+          <text x="165" y="52" font-size="6" fill="#22c55e" text-anchor="middle">REC</text>
+          <text x="80" y="78" font-size="8" fill="rgba(255,255,255,0.4)" text-anchor="middle" font-weight="bold">CANON</text>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Marque</span><span class="spec-val">Canon</span></div>
+      <div class="spec-row"><span class="spec-key">Type</span><span class="spec-val">Caméscope numérique MiniDV</span></div>
+      <div class="spec-row"><span class="spec-key">Période</span><span class="spec-val">2004 – 2006</span></div>
+      <div class="spec-row"><span class="spec-key">Résolution</span><span class="spec-val">Standard DV · 25 Mbps</span></div>
+      <div class="spec-row"><span class="spec-key">Statut</span><span class="spec-val"><span class="status-dot"></span>En service</span></div>
+    </div>
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div class="device-badge">ACTIF</div>
+      <div style="font-size:16px;font-weight:500;margin-bottom:3px;">Télescope F300 70M</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Omegon AC 70/400 BackPack AZ</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:120px;">
+        <svg viewBox="0 0 220 100" width="200" height="90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="38" width="150" height="24" rx="5" fill="#ccc"/>
+          <ellipse cx="20" cy="50" rx="6" ry="16" fill="#aaa"/>
+          <ellipse cx="20" cy="50" rx="4" ry="12" fill="#1a3bcc44"/>
+          <ellipse cx="20" cy="50" rx="2" ry="7" fill="#1a3bcc"/>
+          <rect x="168" y="43" width="28" height="14" rx="4" fill="#999"/>
+          <ellipse cx="196" cy="50" rx="4" ry="7" fill="#555"/>
+          <rect x="60" y="28" width="50" height="8" rx="3" fill="#aaa"/>
+          <rect x="85" y="58" width="20" height="12" rx="3" fill="#999"/>
+          <rect x="90" y="70" width="10" height="22" rx="2" fill="#888"/>
+          <line x1="95" y1="92" x2="75" y2="100" stroke="#777" stroke-width="3"/>
+          <line x1="95" y1="92" x2="95" y2="100" stroke="#777" stroke-width="3"/>
+          <line x1="95" y1="92" x2="115" y2="100" stroke="#777" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Diamètre objectif</span><span class="spec-val">70 mm</span></div>
+      <div class="spec-row"><span class="spec-key">Longueur focale</span><span class="spec-val">400 mm (f/5,7)</span></div>
+      <div class="spec-row"><span class="spec-key">Grossissement max.</span><span class="spec-val">150×</span></div>
+      <div class="spec-row"><span class="spec-key">Monture</span><span class="spec-val">Azimutale AZM</span></div>
+      <div class="spec-row"><span class="spec-key">Statut</span><span class="spec-val"><span class="status-dot"></span>En ligne</span></div>
+    </div>
+    <div style="height:1.5rem;"></div>
+  </div>
+</div>
+
+<div id="space" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">ESPACE</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">EXPLORATION</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:4px;">Informations sur l'espace</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:1rem;">Sélectionnez un thème :</div>
+    <div class="planet-row">
+      <button class="planet-btn active" onclick="setTopic('univers',this)">Univers</button>
+      <button class="planet-btn" onclick="setTopic('soleil',this)">Soleil</button>
+      <button class="planet-btn" onclick="setTopic('planetes',this)">Planètes</button>
+      <button class="planet-btn" onclick="setTopic('lune',this)">Lune</button>
+      <button class="planet-btn" onclick="setTopic('trous',this)">Trous noirs</button>
+      <button class="planet-btn" onclick="setTopic('iss',this)">ISS</button>
+    </div>
+    <div id="space-content" style="width:100%;max-width:440px;margin-top:1rem;"></div>
+  </div>
+</div>
+
+<div id="weather" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">MÉTÉO</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">CONDITIONS SPATIALES</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1rem;">Météo spatiale</div>
+    
+    <div class="device-card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Index KP (Perturbation magnétique)</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:80px;">
+        <svg viewBox="0 0 300 100" width="280" height="80" xmlns="http://www.w3.org/2000/svg">
+          <!-- Échelle de 0 à 9 -->
+          <rect x="20" y="20" width="260" height="30" rx="5" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+          <!-- Remplissage jusqu'à 4 -->
+          <rect x="20" y="20" width="115" height="30" rx="5" fill="#FFB800"/>
+          <text x="150" y="55" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">4/9 (Modéré)</text>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">État</span><span class="spec-val">Modéré</span></div>
+      <div class="spec-row"><span class="spec-key">Aurores attendues</span><span class="spec-val">Latitude 55°+ Nord</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">☀️ Rayons solaires</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:100px;">
+        <svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="50" fill="#FFD700"/>
+          <circle cx="100" cy="100" r="40" fill="#FFA500"/>
+          <circle cx="100" cy="100" r="25" fill="#FF8C00"/>
+          <line x1="100" y1="30" x2="100" y2="10" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+          <line x1="100" y1="170" x2="100" y2="190" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+          <line x1="30" y1="100" x2="10" y2="100" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+          <line x1="170" y1="100" x2="190" y2="100" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Flux X</span><span class="spec-val">Bas</span></div>
+      <div class="spec-row"><span class="spec-key">Activité</span><span class="spec-val">Modérée</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">🌌 Aurores boréales</div>
+      <div class="spec-row"><span class="spec-key">Visibilité</span><span class="spec-val">55° latitude Nord</span></div>
+      <div class="spec-row"><span class="spec-key">Meilleure heure</span><span class="spec-val">22h - 02h UTC</span></div>
+      <div class="spec-row"><span class="spec-key">Probabilité</span><span class="spec-val">45%</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">🌠 Pluie de météores</div>
+      <div class="spec-row"><span class="spec-key">Événement</span><span class="spec-val">Lyrids (avril)</span></div>
+      <div class="spec-row"><span class="spec-key">Pic maximal</span><span class="spec-val">22-23 avril</span></div>
+      <div class="spec-row"><span class="spec-key">Taux/heure</span><span class="spec-val">~15 météores</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="events" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">ÉVÉNEMENTS</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">CALENDRIER ASTRONOMIQUE</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1rem;">Événements à venir</div>
+    <div class="space-card">
+      <div class="space-cat">🌕 PLEINE LUNE</div>
+      <div class="space-fact">21 avril 2026 à 02:45 UTC</div>
+    </div>
+    <div class="space-card">
+      <div class="space-cat">🌙 NOUVELLE LUNE</div>
+      <div class="space-fact">6 mai 2026 à 14:22 UTC</div>
+    </div>
+    <div class="space-card">
+      <div class="space-cat">🪐 CONJONCTION</div>
+      <div class="space-fact">Vénus & Saturne : 28 avril à 19:30</div>
+    </div>
+    <div class="space-card">
+      <div class="space-cat">🌑 ÉCLIPSE</div>
+      <div class="space-fact">Éclipse lunaire partielle : 19 septembre 2026</div>
+    </div>
+  </div>
+</div>
+
+<div id="satellites" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">SATELLITES</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">SUIVI EN ORBITE</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1rem;">Satellites visibles</div>
+    
+    <div class="device-card">
+      <div style="font-size:14px;font-weight:500;margin-bottom:3px;">🛰️ ISS (Expedition 55)</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Station Spatiale Internationale</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:100px;">
+        <svg viewBox="0 0 300 150" width="280" height="100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="120" y="55" width="60" height="40" rx="3" fill="#FF6B6B" stroke="#fff" stroke-width="1"/>
+          <rect x="50" y="65" width="70" height="8" rx="2" fill="#FFD93D" stroke="#fff" stroke-width="1"/>
+          <rect x="180" y="65" width="70" height="8" rx="2" fill="#FFD93D" stroke="#fff" stroke-width="1"/>
+          <circle cx="150" cy="75" r="5" fill="#6BCB77"/>
+          <rect x="135" y="75" width="30" height="6" fill="#4D96FF" opacity="0.7"/>
+          <path d="M10 140 Q150 30 290 140" stroke="rgba(255,255,255,0.3)" stroke-width="2" fill="none" stroke-dasharray="5,5"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Altitude</span><span class="spec-val">408 km</span></div>
+      <div class="spec-row"><span class="spec-key">Vitesse</span><span class="spec-val">28 000 km/h</span></div>
+      <div class="spec-row"><span class="spec-key">Prochaine visibilité</span><span class="spec-val">Aujourd'hui 20:45</span></div>
+      <div class="spec-row"><span class="spec-key">Durée visible</span><span class="spec-val">~4 minutes</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:14px;font-weight:500;margin-bottom:3px;">🔭 Télescope Hubble</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Télescope spatial Hubble (HST)</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:100px;">
+        <svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="60" y="20" width="80" height="160" rx="8" fill="#E0E0E6" stroke="#999" stroke-width="2"/>
+          <circle cx="100" cy="50" r="30" fill="#B0E0E6" stroke="#4682B4" stroke-width="2"/>
+          <rect x="20" y="70" width="15" height="60" fill="#FFD700" stroke="#FFA500" stroke-width="2"/>
+          <rect x="90" y="110" width="20" height="40" fill="#DC143C" stroke="#fff" stroke-width="1"/>
+          <line x1="100" y1="180" x2="100" y2="195" stroke="#999" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Altitude</span><span class="spec-val">545 km</span></div>
+      <div class="spec-row"><span class="spec-key">Période orbitale</span><span class="spec-val">97 minutes</span></div>
+      <div class="spec-row"><span class="spec-key">Miroir primaire</span><span class="spec-val">2,4 m</span></div>
+      <div class="spec-row"><span class="spec-key">Statut</span><span class="spec-val"><span class="status-dot"></span>Opérationnel</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:14px;font-weight:500;margin-bottom:3px;">🛰️ James Webb (JWST)</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Télescope spatial infrarouge</div>
+      <div class="spec-row"><span class="spec-key">Distance Terre</span><span class="spec-val">1,5 million km</span></div>
+      <div class="spec-row"><span class="spec-key">Type</span><span class="spec-val">Infrarouge</span></div>
+      <div class="spec-row"><span class="spec-key">Statut</span><span class="spec-val"><span class="status-dot"></span>Opérationnel</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="history" class="screen" style="overflow-y:auto;">
+  <div class="nav-bar" style="position:sticky;top:0;z-index:10;">
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;display:flex;gap:0;">
+      <span style="color:#1a3bcc;">M</span><span style="color:#fff;">RS</span>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Retour</button>
+    <span style="font-size:13px;letter-spacing:2px;color:rgba(255,255,255,0.5);">HISTORIQUE</span>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="inner">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-bottom:6px;">ANALYSES</div>
+    <div style="font-size:19px;font-weight:500;margin-bottom:1rem;">Historique des observations</div>
+    
+    <div class="device-card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">🌕 Jupiter - 16 avril 2026</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:120px;">
+        <svg viewBox="0 0 200 200" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="80" fill="#C88B3A" stroke="#8B6F47" stroke-width="2"/>
+          <ellipse cx="100" cy="85" rx="75" ry="15" fill="#A0622D" opacity="0.6"/>
+          <ellipse cx="100" cy="115" rx="75" ry="15" fill="#8B4513" opacity="0.8"/>
+          <path d="M30 95 Q100 100 170 95" stroke="#5a4a2a" stroke-width="3" fill="none"/>
+          <path d="M35 110 Q100 115 165 110" stroke="#6b5539" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Durée</span><span class="spec-val">45 minutes</span></div>
+      <div class="spec-row"><span class="spec-key">Grossissement</span><span class="spec-val">150×</span></div>
+      <div class="spec-row"><span class="spec-key">Conditions</span><span class="spec-val">Excellentes</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">🌙 Lune (Cratères) - 10 avril 2026</div>
+      <div style="width:100%;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;height:120px;">
+        <svg viewBox="0 0 200 200" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="#e8e8e8" stroke="#999" stroke-width="2"/>
+          <circle cx="70" cy="70" r="12" fill="#d0d0d0" opacity="0.7"/>
+          <circle cx="120" cy="80" r="8" fill="#c5c5c5" opacity="0.6"/>
+          <circle cx="90" cy="120" r="15" fill="#d5d5d5" opacity="0.8"/>
+          <circle cx="130" cy="130" r="6" fill="#c0c0c0"/>
+          <ellipse cx="100" cy="160" rx="20" ry="8" fill="#d0d0d0" opacity="0.5"/>
+          <circle cx="60" cy="100" r="10" fill="#d8d8d8" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="spec-row"><span class="spec-key">Durée</span><span class="spec-val">1 heure 20 min</span></div>
+      <div class="spec-row"><span class="spec-key">Phase lunaire</span><span class="spec-val">Croissant</span></div>
+      <div class="spec-row"><span class="spec-key">Magnification</span><span class="spec-val">100×</span></div>
+    </div>
+
+    <div class="device-card" style="margin-top:0.75rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">📊 Statistiques globales</div>
+      <div class="spec-row"><span class="spec-key">Total observations</span><span class="spec-val">127</span></div>
+      <div class="spec-row"><span class="spec-key">Temps total</span><span class="spec-val">142h 36m</span></div>
+      <div class="spec-row"><span class="spec-key">Objets distincts</span><span class="spec-val">34</span></div>
+      <div class="spec-row"><span class="spec-key">Taux moyen/mois</span><span class="spec-val">8.4 observations</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var photos = [];
+var logbookEntries = [];
+
+function goto(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function handleUpload(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var id = Date.now() + Math.random();
+    var name = file.name.replace(/\.[^/.]+$/, '');
+    photos.push({ id: id, src: ev.target.result, name: name });
+    renderPhotos();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function renderPhotos() {
+  var list = document.getElementById('photo-list');
+  var countEl = document.getElementById('photo-count');
+  if (photos.length === 0) { list.innerHTML = ''; countEl.style.display = 'none'; return; }
+  countEl.style.display = 'block';
+  countEl.textContent = photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' importée' + (photos.length > 1 ? 's' : '');
+  list.innerHTML = photos.map(function(p) {
+    return '<div class="photo-item"><img src="' + p.src + '" /><div class="photo-item-info"><div class="photo-item-name">' + esc(p.name) + '</div><div class="photo-item-edit"><input type="text" id="pinput-' + p.id + '" value="' + esc(p.name) + '" /><button onclick="renamePhoto(\'' + p.id + '\')">OK</button></div></div><button class="photo-delete" onclick="deletePhoto(\'' + p.id + '\')">✕</button></div>';
+  }).join('');
+}
+
+function esc(s) { return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renamePhoto(id) {
+  var input = document.getElementById('pinput-' + id);
+  var val = input ? input.value.trim() : '';
+  if (!val) return;
+  for (var i = 0; i < photos.length; i++) { if (photos[i].id == id) { photos[i].name = val; break; } }
+  renderPhotos();
+}
+
+function deletePhoto(id) {
+  photos = photos.filter(function(p){ return p.id != id; });
+  renderPhotos();
+}
+
+function saveLogbookEntry() {
+  var mission = document.getElementById('lb-mission').value.trim();
+  var mrs = document.getElementById('lb-mrs').value.trim();
+  var date = document.getElementById('lb-date').value;
+  var notes = document.getElementById('lb-notes').value.trim();
+  if (!mission && !mrs && !notes) return;
+  logbookEntries.unshift({ id: Date.now(), mission: mission || '—', mrs: mrs || '—', date: date || '—', notes: notes });
+  document.getElementById('lb-mission').value = '';
+  document.getElementById('lb-mrs').value = '';
+  document.getElementById('lb-date').value = '';
+  document.getElementById('lb-notes').value = '';
+  renderLogbook();
+}
+
+function deleteLogEntry(id) {
+  logbookEntries = logbookEntries.filter(function(e){ return e.id != id; });
+  renderLogbook();
+}
+
+function renderLogbook() {
+  var list = document.getElementById('logbook-list');
+  var countEl = document.getElementById('logbook-count');
+  if (logbookEntries.length === 0) { list.innerHTML = ''; countEl.style.display = 'none'; return; }
+  countEl.style.display = 'block';
+  countEl.textContent = logbookEntries.length + ' mission' + (logbookEntries.length > 1 ? 's' : '') + ' enregistrée' + (logbookEntries.length > 1 ? 's' : '');
+  list.innerHTML = logbookEntries.map(function(e) {
+    return '<div class="logbook-entry"><div class="logbook-entry-header"><span class="logbook-entry-num">Mission #' + esc(e.mission) + ' · ' + esc(e.mrs) + '</span><div style="display:flex;gap:8px;align-items:center;"><span class="logbook-entry-date">' + esc(e.date) + '</span><button class="logbook-del" onclick="deleteLogEntry(' + e.id + ')">✕</button></div></div>' + (e.notes ? '<div class="logbook-entry-notes">' + esc(e.notes) + '</div>' : '') + '</div>';
+  }).join('');
+}
+
+var topics = {
+  univers: [
+    { cat: "UNIVERS", fact: "L'univers observable est âgé de 13,8 milliards d'années et contient environ 2 000 milliards de galaxies." },
+    { cat: "TAILLE", fact: "La Voie Lactée contient entre 100 et 400 milliards d'étoiles." },
+    { cat: "VIDE", fact: "L'espace contient en moyenne un atome par mètre cube entre les galaxies." },
+    { cat: "BIG BANG", fact: "Le rayonnement fossile du Big Bang (CMB) est encore présent à −270,45 °C." },
+  ],
+  soleil: [
+    { cat: "TAILLE", fact: "Le Soleil est 400 fois plus grand que la Lune, mais aussi 400 fois plus éloigné." },
+    { cat: "CHALEUR", fact: "Sa surface atteint 5 500 °C, mais sa couronne dépasse le million de degrés." },
+    { cat: "LUMIÈRE", fact: "La lumière met 8 min 20 s pour atteindre la Terre (150 millions de km)." },
+  ],
+  planetes: [
+    { cat: "MARS", fact: "Mars est rouge à cause de l'oxyde de fer sur sa surface. Sa journée dure 24h37." },
+    { cat: "JUPITER", fact: "La Grande Tache Rouge est une tempête anticlonique tournant depuis des siècles." },
+    { cat: "SATURNE", fact: "Les anneaux de Saturne sont composés de glace et de roches." },
+    { cat: "NEPTUNE", fact: "Neptune a des vents dépassant 2 000 km/h — les plus rapides du système solaire." },
+  ],
+  lune: [
+    { cat: "DISTANCE", fact: "La Lune est à 384 400 km. Il faudrait 9 ans à pied pour l'atteindre." },
+    { cat: "EMPREINTES", fact: "Les empreintes d'Apollo resteront des millions d'années — pas d'atmosphère." },
+    { cat: "MARÉES", fact: "La Lune s'éloigne de 3,8 cm par an à cause des interactions gravitationnelles." },
+  ],
+  trous: [
+    { cat: "TROU NOIR", fact: "Sagittarius A* est 4,6 millions de fois plus massif que le Soleil." },
+    { cat: "EAU", fact: "Un nuage autour d'un trou noir contient 140 000 milliards de fois l'eau des océans." },
+  ],
+  iss: [
+    { cat: "ORBITE", fact: "L'ISS fait le tour de la Terre en 90 minutes à 28 000 km/h." },
+    { cat: "TAILLE", fact: "L'ISS est aussi grande qu'un terrain de football américain." },
+  ],
+};
+
+function setTopic(key, btn) {
+  document.querySelectorAll('.planet-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var data = topics[key];
+  var el = document.getElementById('space-content');
+  el.innerHTML = data.map(function(d){
+    return '<div class="space-card"><div class="space-cat">' + d.cat + '</div><div class="space-fact">' + d.fact + '</div></div>';
+  }).join('');
+}
+
+
+setTopic('univers', document.querySelector('.planet-btn'));
+</script>
+</body>
+</html>
